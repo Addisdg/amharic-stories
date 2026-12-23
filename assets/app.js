@@ -113,6 +113,17 @@ function renderStory(app, id) {
   view.append(el('h1', {}, s.title_am || ''));
   if (s.title_en) view.append(el('p', { class: 'title-en' }, s.title_en));
 
+  // Add audio listen button if available
+  if (s.audio_url) {
+    const listenBtn = el('a', { 
+      class: 'listen-link',
+      href: s.audio_url,
+      target: '_blank',
+      rel: 'noopener'
+    }, '🔊 ማዳመጥ (listen to original narration)');
+    view.append(listenBtn);
+  }
+
   const paras = Array.isArray(s.text_am) ? s.text_am : String(s.text_am || '').split(/\n\s*\n/);
   const body = el('div', { class: 'story-body' });
   for (const p of paras) if (p && p.trim()) body.append(el('p', {}, p.trim()));
