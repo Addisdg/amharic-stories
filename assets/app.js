@@ -28,7 +28,10 @@ async function init() {
     state.stories = Array.isArray(data) ? data : (data.stories || []);
   } catch (err) {
     console.error('Could not load stories:', err);
-    state.stories = [];
+    const app = document.getElementById('app');
+    app.textContent = '';
+    app.append(el('p', { class: 'empty' }, 'ታሪኮችን መጫን አልተቻለም · failed to load stories'));
+    return;
   }
   document.getElementById('search').addEventListener('input', () => {
     if (!location.hash.startsWith('#/story/')) render();

@@ -30,9 +30,11 @@ a { color: var(--green); }
   background: var(--green);
   color: #f8f4e8;
   padding: 1.6rem 0 1.4rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
 }
 .site-header h1 { margin: 0; font-size: 2rem; letter-spacing: .5px; }
 .site-header h1 a { color: inherit; text-decoration: none; }
+.site-header h1 a:hover { opacity: .9; }
 .tagline { margin: .3rem 0 1rem; color: #e8dfc8; font-size: .95rem; }
 
 #search {
@@ -43,8 +45,14 @@ a { color: var(--green); }
   border-radius: 8px;
   background: #fffdf6;
   color: var(--ink);
+  font-size: .95rem;
+  transition: border-color .15s ease;
 }
-#search:focus { outline: 2px solid var(--gold); }
+#search:focus { 
+  outline: 2px solid var(--gold);
+  border-color: var(--gold);
+}
+#search::placeholder { color: var(--muted); opacity: .7; }
 
 /* ---- category chips ---- */
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0 .4rem; }
@@ -57,9 +65,12 @@ a { color: var(--green); }
   background: transparent;
   color: var(--green);
   cursor: pointer;
+  transition: all .15s ease;
 }
-.chip.active { background: var(--green); color: #fff; }
+.chip:hover { background: rgba(30, 107, 65, .1); }
+.chip.active { background: var(--green); color: #fff; font-weight: 600; }
 .story-card .chip { cursor: default; }
+.story-card .chip:hover { background: transparent; }
 
 /* ---- catalog grid ---- */
 .grid {
@@ -73,22 +84,36 @@ a { color: var(--green); }
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 1.1rem 1.25rem;
-  transition: transform .12s ease, box-shadow .12s ease;
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
 }
-.story-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(60, 45, 20, .12); }
+.story-card:hover { 
+  transform: translateY(-2px); 
+  box-shadow: 0 6px 18px rgba(60, 45, 20, .12);
+  border-color: var(--gold);
+}
 .story-card h2 { margin: .1rem 0 .15rem; font-size: 1.3rem; line-height: 1.5; }
-.story-card h2 a { color: var(--ink); text-decoration: none; }
+.story-card h2 a { color: var(--ink); text-decoration: none; transition: color .12s ease; }
 .story-card h2 a:hover { color: var(--red); }
 .title-en { color: var(--muted); font-size: .9rem; margin: 0 0 .5rem; }
-.summary { margin: .5rem 0 0; font-size: .95rem; }
+.summary { margin: .5rem 0 0; font-size: .95rem; color: #4a3f2f; }
 
-.empty { padding: 3rem 0; text-align: center; color: var(--muted); }
+.empty { padding: 3rem 0; text-align: center; color: var(--muted); font-style: italic; }
 
 /* ---- story reader view ---- */
 .story-view { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
-.backlink { display: inline-block; margin-bottom: 1.2rem; text-decoration: none; }
+.backlink { 
+  display: inline-block; 
+  margin-bottom: 1.2rem; 
+  text-decoration: none;
+  padding: .4rem .8rem;
+  border-radius: 6px;
+  background: rgba(30, 107, 65, .08);
+  transition: background .15s ease;
+}
+.backlink:hover { background: rgba(30, 107, 65, .15); }
 .story-view h1 { font-size: 2rem; line-height: 1.4; margin: .2rem 0; }
 .story-body p { margin: 0 0 1.15em; }
+.story-body p:first-of-type { font-size: 1.05rem; }
 
 .moral {
   background: #fbf1dc;
@@ -116,4 +141,12 @@ a { color: var(--green); }
   font-size: .85rem;
   padding: 1.2rem 0;
   margin-top: 2rem;
+}
+.site-footer a { color: var(--green); text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+
+/* ---- responsive tweaks ---- */
+@media (max-width: 600px) {
+  .site-header h1 { font-size: 1.6rem; }
+  .grid { grid-template-columns: 1fr; }
 }
