@@ -8,6 +8,13 @@
 const state = { stories: [] };
 let activeCategory = '';
 
+/* Friendly emoji per category label (falls back to 📖 for any new label). */
+const CATEGORY_EMOJI = {
+  'ጥበብ ታሪኮች': '🦉',
+  'እንስሳት ታሪኮች': '🦁',
+  'መነሣ ታሪኮች': '🌄',
+};
+
 /* Tiny DOM helper: el(tag, attrs, ...children). attrs keys: text, class, or real attributes. */
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -54,17 +61,17 @@ function render() {
 function renderCatalog(app) {
   document.title = "የልጆች ታሪኮች — Amharic Children's Stories";
   const q = (document.getElementById('search').value || '').trim().toLowerCase();
+  const cats = [...new Set(state.stories.map(s => s.category).filter(Boolean))].sort();
 
   if (state.stories.length) {
-    const cats = [...new Set(state.stories.map(s => s.category).filter(Boolean))].sort();
     const chips = el('div', { class: 'chips' });
-    const mkChip = (label, value) => {
-      const b = el('button', { class: 'chip' + (activeCategory === value ? ' active' : ''), type: 'button' }, label);
+    const mkChip = (label, value, emoji) => {
+      const b = el('button', { class: 'chip' + (activeCategory === value ? ' active' : ''), type: 'button' }, emoji ? emoji + ' ' + label : label);
       b.addEventListener('click', () => { activeCategory = value; render(); });
       return b;
     };
-    chips.append(mkChip('ሁሉም (all)', ''));
-    for (const c of cats) chips.append(mkChip(c, c));
+    chips.append(mkChip('ሁሉም (all)', '', '📚'));
+    for (const c of cats) chips.append(mkChip(c, c, CATEGORY_EMOJI[c] || '📖'));
     app.append(chips);
   }
 
@@ -86,9 +93,11 @@ function renderCatalog(app) {
   }
 
   const grid = el('div', { class: 'grid' });
+  const catIndex = new Map(cats.map((c, i) => [c, i]));
   for (const s of matches) {
-    const card = el('article', { class: 'story-card' });
-    card.append(el('h2', {}, el('a', { href: '#/story/' + encodeURIComponent(s.id) }, s.title_am || '(untitled)')));
+    const card = el('article', { class: 'story-card cat-' + (s.category in catIndex ? catIndex.get(s.category) : 0) });
+    const titleLink = el('a', { href: '#/story/' + encodeURIComponent(s.id) }, s.title_am || '(untitled)');
+    card.append(el('h2', {}, el('span', { class: 'card-emoji', 'aria-hidden': 'true' }, CATEGORY_EMOJI[s.category] || '📖'), ' ', titleLink));
     if (s.title_en) card.append(el('p', { class: 'title-en' }, s.title_en));
     if (s.category) card.append(el('span', { class: 'chip' }, s.category));
     if (s.summary_en) card.append(el('p', { class: 'summary' }, s.summary_en));
