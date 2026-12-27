@@ -5,6 +5,7 @@ Audio is organized by region, not per-story. Each region page has Part I, II, II
 We'll add a simple "listen" link pointing to the region page where audio exists.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -52,7 +53,10 @@ def add_audio_field(story):
 
 def main():
     print(f"Reading {STORIES_FILE}")
-    with open(STORIES_FILE) as f:
+    if not STORIES_FILE.exists():
+        print(f"ERROR: story data not found: {STORIES_FILE}", file=sys.stderr)
+        sys.exit(2)
+    with open(STORIES_FILE, encoding='utf-8') as f:
         data = json.load(f)
     
     stories = data.get('stories', [])
@@ -64,9 +68,12 @@ def main():
     
     print(f"Added audio_url field to {len(stories)} stories")
     
-    # Write back
-    with open(STORIES_FILE, 'w', encoding='utf-8') as f:
+    # Atomic write: temp file in the same directory, then os.replace.
+    tmp = STORIES_FILE.with_name(STORIES_FILE.name + '.tmp')
+    with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    os.replace(tmp, STORIES_FILE)
     
     print(f"Updated {STORIES_FILE}")
 

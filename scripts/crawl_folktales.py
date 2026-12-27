@@ -7,7 +7,13 @@ Tigray, Oromia, Somalia, Kafa, Omo, Wolayita. Writes extracted_batch2.json to sc
 Extraction contract (same fields the add-script expects):
   {slug, ok, title_am, title_en, paras: [...], narrator, url, region}
 """
-import json, re, time, urllib.request, sys
+import json, os, re, time, urllib.request, sys
+from pathlib import Path
+
+# Repo-relative default for extracted output; override with EXTRACTED_JSON env var.
+REPO = Path(__file__).resolve().parent.parent
+INGEST_DIR = Path(os.environ.get('INGEST_DIR', REPO / '.ingest'))
+EXTRACTED_OUT = Path(os.environ.get('EXTRACTED_JSON', INGEST_DIR / 'extracted_batch2.json'))
 
 UA = {'User-Agent': 'Mozilla/5.0 (personal learning project; low-volume crawl)'}
 BASE = 'https://ethiopianfolktales.com'
@@ -84,7 +90,18 @@ def extract_story(slug, region):
 
 def main():
     picks_file = sys.argv[1] if len(sys.argv) > 1 else None
-    picks = json.load(open(picks_file)) if picks_file else {}
+    if not picks_file:
+        print('ERROR: no picks file given.\n'
+              'Usage: crawl_folktales.py <picks.json>  '
+              '(format: {region: [slug, ...]}, e.g. scripts/picks_batch2.json)',
+              file=sys.stderr)
+        sys.exit(2)
+    try:
+        with open(picks_file, encoding='utf-8') as f:
+            picks = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        print(f'ERROR: cannot read picks file {picks_file}: {e}', file=sys.stderr)
+        sys.exit(2)
     # picks: {region: [slug, ...]}
     out = []
     for region, slugs in picks.items():
@@ -99,8 +116,12 @@ def main():
                 out.append({'slug': slug, 'ok': False, 'region': region, 'error': str(e)})
                 print(f"ERR {region}/{slug}: {e}", flush=True)
             time.sleep(1.0)  # politeness delay
-    dest = '/home/addis/.hermes/cache/scratch/extracted_batch2.json'
-    json.dump(out, open(dest, 'w'), ensure_ascii=False, indent=1)
+    dest = EXTRACTED_OUT
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(dest.name + '.tmp')
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, dest)
     ok = sum(1 for r in out if r.get('ok'))
     print(f"\nextracted {ok}/{len(out)} -> {dest}")
 

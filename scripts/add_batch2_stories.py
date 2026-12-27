@@ -7,10 +7,18 @@ regions not yet represented: Oromia, Somalia, Tigray, Kafa, Omo, Wolayita.
 All Amharic text is taken verbatim from the crawled source pages (no invented
 content). Extraction: scripts/crawl_batch2.py -> scratch/extracted_batch2.json.
 """
-import json, re, sys
+import json, os, re, sys
+from pathlib import Path
 
-STORIES_JSON = '/home/addis/Projects/amharic-stories/data/stories.json'
-EXTRACTED = '/home/addis/.hermes/cache/scratch/extracted_batch2.json'
+# Sibling module: used to validate merged data BEFORE it replaces production.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import validate_stories as vs  # noqa: E402
+
+# Repo-relative defaults; override with env vars for flexibility.
+REPO = Path(__file__).resolve().parent.parent
+STORIES_JSON = Path(os.environ.get('STORIES_JSON', REPO / 'data' / 'stories.json'))
+INGEST_DIR = Path(os.environ.get('INGEST_DIR', REPO / '.ingest'))
+EXTRACTED = Path(os.environ.get('EXTRACTED_JSON', INGEST_DIR / 'extracted_batch2.json'))
 
 # (slug, category, summary_en) — category uses the existing Amharic vocabulary
 PICKS = [
@@ -64,9 +72,31 @@ def norm_para(t):
     parts = [re.sub(r'[ \t]+', ' ', p).strip() for p in parts]
     return '\n'.join(p for p in parts if p)
 
+def load_inputs():
+    """Read extracted + production data with actionable errors; exit 2 on bad input."""
+    if not EXTRACTED.exists():
+        print(f'ERROR: extracted input not found: {EXTRACTED}\n'
+              f'Rerun scripts/crawl_folktales.py to produce it, or point '
+              f'EXTRACTED_JSON / INGEST_DIR at an existing extracted file '
+              f'(see scripts/README.md).', file=sys.stderr)
+        sys.exit(2)
+    try:
+        with open(EXTRACTED, encoding='utf-8') as f:
+            ex = {r['slug']: r for r in json.load(f) if r.get('ok')}
+        with open(STORIES_JSON, encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError, KeyError) as e:
+        print(f'ERROR: cannot read input ({EXTRACTED} / {STORIES_JSON}): {e}',
+              file=sys.stderr)
+        sys.exit(2)
+    if not isinstance(data.get('stories'), list):
+        print(f'ERROR: {STORIES_JSON} has no "stories" list', file=sys.stderr)
+        sys.exit(2)
+    return ex, data
+
+
 def main():
-    ex = {r['slug']: r for r in json.load(open(EXTRACTED)) if r.get('ok')}
-    data = json.load(open(STORIES_JSON))
+    ex, data = load_inputs()
     existing_ids = {s['id'] for s in data['stories']}
 
     added, skipped = [], []
@@ -102,9 +132,25 @@ def main():
         data['stories'].append(record)
         added.append(slug)
 
-    with open(STORIES_JSON, 'w') as f:
+    if not added:
+        print('nothing to add; production data left untouched')
+        return
+
+    # Safety gate: validate the merged dataset BEFORE it replaces production.
+    problems = vs.validate_stories(data['stories'])
+    if problems:
+        print(f'ERROR: merged data failed validation; {STORIES_JSON} NOT written:',
+              file=sys.stderr)
+        for p in problems:
+            print(' -', p, file=sys.stderr)
+        sys.exit(1)
+
+    # Atomic write: temp file in the same directory, then os.replace.
+    tmp = STORIES_JSON.with_name(STORIES_JSON.name + '.tmp')
+    with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write('\n')
+    os.replace(tmp, STORIES_JSON)
 
     print(f'added {len(added)} stories: {added}')
     if skipped:

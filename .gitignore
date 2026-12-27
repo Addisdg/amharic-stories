@@ -1,0 +1,6 @@
+# Ingestion intermediates (crawled/extracted research data) — not for commit
+.ingest/
+
+# Python bytecode from test/validator runs
+__pycache__/
+*.py[cod]
