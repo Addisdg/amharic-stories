@@ -4,11 +4,11 @@
   --paper: #fdf6e9;
   --card: #fffdf7;
   --ink: #33291a;
-  --muted: #8a7a61;
+  --muted: #6b5c45; /* was #8a7a61: 3.4–4.1:1 on paper/card/footer; now 5.3–6.4:1 */
   --green: #1e6b41;
   --green-deep: #14532d;
   --teal: #0f766e;
-  --red: #d1452f;
+  --red: #b23220; /* was #d1452f: 4.07–4.48:1 on moral bg / card chips; now 5.5–6.2:1 */
   --gold: #f2a413;
   --line: #eadfc6;
   --accent: var(--green);
@@ -26,6 +26,13 @@ body {
 }
 
 a { color: var(--green); }
+
+/* Visible keyboard focus everywhere (chips, links, search, backlink, listen). */
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.chip:focus-visible { outline-offset: 1px; }
 
 .wrap { max-width: 66rem; margin: 0 auto; padding: 0 1.25rem; }
 
@@ -72,7 +79,7 @@ a { color: var(--green); }
   border-color: var(--gold);
   box-shadow: 0 0 0 4px rgba(242, 164, 19, .35);
 }
-#search::placeholder { color: var(--muted); opacity: .75; }
+#search::placeholder { color: var(--muted); }
 
 /* ---- category chips ---- */
 .chips { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1.4rem 0 .5rem; }
@@ -116,7 +123,7 @@ a { color: var(--green); }
 }
 /* per-category accent colors (indices assigned in app.js) */
 .story-card.cat-0 { --accent: var(--green); }
-.story-card.cat-1 { --accent: #b45309; }
+.story-card.cat-1 { --accent: #a34a08; } /* was #b45309: chip hover tint dropped to 4.25:1; #a34a08 gives 4.97–5.93:1 */
 .story-card.cat-2 { --accent: var(--red); }
 .story-card.cat-3 { --accent: #7c3aed; }
 .story-card.cat-4 { --accent: #0369a1; }
@@ -137,6 +144,7 @@ a { color: var(--green); }
   margin-bottom: 1.2rem;
   text-decoration: none;
   font-weight: 600;
+  color: var(--green-deep); /* --green on the .2 hover tint was 4.49:1; green-deep gives 6.31–7.35:1 */
   padding: .45rem 1rem;
   border-radius: 999px;
   background: rgba(30, 107, 65, .1);
@@ -166,7 +174,7 @@ a { color: var(--green); }
   margin: 1rem 0 .2rem;
   padding: .65rem 1.4rem;
   background: var(--gold);
-  color: #fff;
+  color: var(--ink); /* white on gold was 2.08:1; ink on gold is 6.85:1 */
   text-decoration: none;
   border-radius: 999px;
   font-weight: 600;
@@ -183,7 +191,7 @@ a { color: var(--green); }
   padding: .9rem 1.15rem;
   margin: 1.6rem 0;
 }
-.moral h3 { margin: 0 0 .3rem; font-size: 1rem; color: var(--red); }
+.moral h2 { margin: 0 0 .3rem; font-size: 1rem; color: var(--red); } /* app.js emits h2; was .moral h3 (dead selector) */
 .moral p { margin: 0; }
 
 .source {

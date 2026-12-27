@@ -41,7 +41,9 @@ async function init() {
     return;
   }
   document.getElementById('search').addEventListener('input', () => {
-    if (!location.hash.startsWith('#/story/')) render();
+    // Searching from a story page should take you back to the filtered catalog.
+    if (location.hash.startsWith('#/story/')) location.hash = '#/';
+    else render();
   });
   window.addEventListener('hashchange', render);
   render();
@@ -51,22 +53,40 @@ function render() {
   const app = document.getElementById('app');
   app.textContent = '';
   if (location.hash.startsWith('#/story/')) {
-    renderStory(app, decodeURIComponent(location.hash.slice('#/story/'.length)));
+    // decodeURIComponent throws URIError on malformed input like #/story/%E0%A4%A.
+    // Treat an undecodable id as "not found" instead of blanking the page.
+    let id = null;
+    try {
+      id = decodeURIComponent(location.hash.slice('#/story/'.length));
+    } catch (e) {
+      id = null;
+    }
+    renderStory(app, id);
   } else {
     renderCatalog(app);
   }
   window.scrollTo(0, 0);
 }
 
+/* Unicode NFC normalization so composed/decomposed Amharic input matches alike. */
+function nfc(s) {
+  return (s || '').normalize('NFC');
+}
+
 function renderCatalog(app) {
   document.title = "የልጆች ታሪኮች — Amharic Children's Stories";
-  const q = (document.getElementById('search').value || '').trim().toLowerCase();
+  const q = nfc((document.getElementById('search').value || '').trim().toLowerCase());
   const cats = [...new Set(state.stories.map(s => s.category).filter(Boolean))].sort();
 
   if (state.stories.length) {
     const chips = el('div', { class: 'chips' });
     const mkChip = (label, value, emoji) => {
-      const b = el('button', { class: 'chip' + (activeCategory === value ? ' active' : ''), type: 'button' }, emoji ? emoji + ' ' + label : label);
+      const selected = activeCategory === value;
+      const b = el('button', {
+        class: 'chip' + (selected ? ' active' : ''),
+        type: 'button',
+        'aria-pressed': selected ? 'true' : 'false',
+      }, emoji ? emoji + ' ' + label : label);
       b.addEventListener('click', () => { activeCategory = value; render(); });
       return b;
     };
@@ -78,8 +98,9 @@ function renderCatalog(app) {
   const matches = state.stories.filter(s => {
     if (activeCategory && s.category !== activeCategory) return false;
     if (!q) return true;
-    const hay = [s.title_am, s.title_en, s.category, s.summary_en, ...(s.tags || [])]
-      .filter(Boolean).join(' ').toLowerCase();
+    const hay = nfc([s.title_am, s.title_en, s.category, s.summary_en,
+      Array.isArray(s.text_am) ? s.text_am.join(' ') : s.text_am,
+      ...(s.tags || [])].filter(Boolean).join(' ').toLowerCase());
     return hay.includes(q);
   });
 
@@ -95,7 +116,7 @@ function renderCatalog(app) {
   const grid = el('div', { class: 'grid' });
   const catIndex = new Map(cats.map((c, i) => [c, i]));
   for (const s of matches) {
-    const card = el('article', { class: 'story-card cat-' + (s.category in catIndex ? catIndex.get(s.category) : 0) });
+    const card = el('article', { class: 'story-card cat-' + (catIndex.has(s.category) ? catIndex.get(s.category) : 0) });
     const titleLink = el('a', { href: '#/story/' + encodeURIComponent(s.id) }, s.title_am || '(untitled)');
     card.append(el('h2', {}, el('span', { class: 'card-emoji', 'aria-hidden': 'true' }, CATEGORY_EMOJI[s.category] || '📖'), ' ', titleLink));
     if (s.title_en) card.append(el('p', { class: 'title-en' }, s.title_en));
@@ -140,7 +161,7 @@ function renderStory(app, id) {
 
   if (s.moral_am) {
     view.append(el('div', { class: 'moral' },
-      el('h3', {}, 'የታሪኩ ትምህርት (the story\'s lesson)'),
+      el('h2', {}, 'የታሪኩ ትምህርት (the story\'s lesson)'),
       el('p', {}, s.moral_am)));
   }
   if (s.source) view.append(el('p', { class: 'source' }, 'ምንጭ / source: ' + s.source));
