@@ -5,11 +5,23 @@ No build step: plain HTML/CSS/JS, deployable to any static host (GitHub Pages, N
 
 ## Run locally
 
-    cd /home/addis/Projects/amharic-stories
+    cd <this repo>
     python3 -m http.server 8000
     # open http://localhost:8000
 
 (Data is fetched at runtime, so it must be served over http, not opened as file://.)
+
+## Validate & test
+
+    python3 scripts/validate_stories.py        # exit 0 valid, 1 problems, 2 bad input
+    python3 -m unittest discover -s tests -v  # 16 regression tests
+    node --check assets/app.js                 # JS syntax (optional; node not required elsewhere)
+
+## CI
+
+`.github/workflows/validate.yml` runs the same three checks (story validation,
+unittest suite, `node --check`) on every push to main and pull request, with
+minimal permissions (contents: read) and no deploy side effects.
 
 ## Structure
 
