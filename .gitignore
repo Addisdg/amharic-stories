@@ -4,3 +4,6 @@
 # Python bytecode from test/validator runs
 __pycache__/
 *.py[cod]
+
+# Private agent session records — never track
+.*_SESSION_GUIDE.md
