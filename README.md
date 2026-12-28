@@ -14,7 +14,7 @@ No build step: plain HTML/CSS/JS, deployable to any static host (GitHub Pages, N
 ## Validate & test
 
     python3 scripts/validate_stories.py        # exit 0 valid, 1 problems, 2 bad input
-    python3 -m unittest discover -s tests -v  # 16 regression tests
+    python3 -m unittest discover -s tests -v  # 18 regression tests
     node --check assets/app.js                 # JS syntax (optional; node not required elsewhere)
 
 ## CI

@@ -32,7 +32,7 @@ def strip(t):
     t = re.sub(r'<[^>]+>', '', t)
     t = t.replace('&amp;', '&').replace('&quot;', '"').replace('&#39;', "'")
     t = t.replace('&nbsp;', ' ').replace('&lsquo;', '\u2018').replace('&rsquo;', '\u2019')
-    t = t.replace('&ldquo;', '\u201c').replace('&rdquo', '\u201d').replace('&rdquo;', '\u201d')
+    t = t.replace('&ldquo;', '\u201c').replace('&rdquo;', '\u201d')
     return re.sub(r'[ \t]+', ' ', t).strip()
 
 def region_slugs(region):

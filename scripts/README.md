@@ -13,7 +13,7 @@ text_am, ethiopianfolktales.com attribution, unique ids, duplicate titles.
 
 ## tests/ (project root)
 Regression tests: `python3 -m unittest discover -s tests -v` from the repo root.
-16 tests total:
+18 tests total:
 - `test_validate_stories.py` (10): validator behavior with temporary fixtures
   (valid, missing category, empty fields, unknown category, duplicate ids,
   malformed JSON, missing file) plus the real data file through validation.
@@ -22,6 +22,9 @@ Regression tests: `python3 -m unittest discover -s tests -v` from the repo root.
   overrides — append behavior, idempotent reruns (no duplicate ids), missing-input
   exit code 2, validation gate blocking invalid merged data, chrome filtering.
   Production data is never touched.
+- `test_crawl_folktales.py` (2): the crawler's pure text-cleanup helper strip() —
+  named-entity decoding leaves no stray semicolons (regression), tag stripping and
+  whitespace collapsing. No network involved.
 
 ## Ingestion safety
 The add_* scripts validate the merged dataset (via validate_stories.py) BEFORE
